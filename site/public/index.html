@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hopfield · Associative memory</title>
+    <meta
+      name="description"
+      content="Draw a pattern, scramble a few pixels and watch a Hopfield network recall its memories, one neuron at a time."
+    />
+    <meta property="og:title" content="Hopfield · Associative memory" />
+    <link rel="canonical" href="https://hopfield.pbio.xyz/" />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <a href="https://code.pbio.xyz/" class="home">← Paul Balaji / Code</a>
+      <nav>
+        <a href="#guide">How it works</a
+        ><a href="https://github.com/paulbalaji/hopfield_networks">GitHub ↗</a>
+      </nav>
+    </header>
+    <main>
+      <div class="title">
+        <h1><img src="/mark.svg" alt="" width="46" height="46" />Hopfield</h1>
+        <p>
+          Can a network remember a picture? Scramble a few pixels, then press
+          <strong>Recall</strong> to find out.
+        </p>
+      </div>
+      <div class="instrument">
+        <section class="board" aria-label="Pattern editor">
+          <div class="line">
+            <h2>Input grid</h2>
+            <span id="state" role="status">Ready</span>
+          </div>
+          <div
+            id="grid"
+            role="group"
+            aria-label="Pixel grid. Arrow keys move. Space toggles a pixel."
+          ></div>
+          <div class="line tools">
+            <span>Draw on the grid</span><button id="clear">Clear</button
+            ><button id="save">+ Store pattern</button>
+          </div>
+        </section>
+        <section class="controls" aria-label="Network controls">
+          <div class="line">
+            <h2>Stored memories</h2>
+            <button id="reset">Reset all ↺</button>
+          </div>
+          <div id="bank"></div>
+          <div class="noise">
+            <div class="line">
+              <label for="level">Noise</label><output for="level" id="amount"></output>
+            </div>
+            <div class="mix">
+              <input type="range" min="0" max="60" step="1" value="20" id="level" /><button
+                id="shuffle"
+              >
+                Scramble
+              </button>
+            </div>
+          </div>
+          <div class="run">
+            <button id="recall" class="primary">▶ Recall</button><button id="step">Step →</button>
+          </div>
+          <div class="graph">
+            <div class="line">
+              <h2>Network energy</h2>
+              <output id="energy"></output>
+            </div>
+            <svg
+              id="chart"
+              viewBox="0 0 400 88"
+              preserveAspectRatio="none"
+              aria-label="Energy after each neuron flip"
+              role="img"
+            >
+              <path id="area" />
+              <path id="curve" />
+              <circle id="dot" r="4" />
+            </svg>
+            <div class="line stats"><span id="count"></span><span id="match"></span></div>
+          </div>
+        </section>
+      </div>
+      <section id="guide">
+        <h2>How it works</h2>
+        <p>
+          Pick a saved pattern to load a clean copy. Draw with a finger or mouse, or move with the
+          arrow keys and press Space. The noise slider flips a percentage of the current drawing.
+          Scramble picks a fresh set of pixels.
+        </p>
+        <p>
+          Each of the 144 pixels is a neuron with a value of +1 or −1. Every pair gets a stronger
+          positive connection when their values agree in the stored pictures, and a more negative
+          one when they disagree. The network adds those contributions and divides by 144. A neuron
+          has no connection to itself.
+        </p>
+        <p>
+          Each step visits neurons in shuffled order until one changes to agree with its weighted
+          input. A tie leaves it alone. Every flip lowers the network’s energy. When a full pass
+          changes nothing, recall stops. It can settle on a different memory, an inverted one, or a
+          mixture.
+        </p>
+        <p>
+          Try storing your own picture. Similar memories can interfere with one another. Reset
+          restores the three originals. Everything stays in this tab.
+        </p>
+      </section>
+    </main>
+    <footer>
+      A browser reconstruction of a first-year project.
+      <a href="https://github.com/paulbalaji/hopfield_networks">Source ↗</a>
+    </footer>
+  </body>
+</html>
