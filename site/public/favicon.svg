@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #a,#b { animation: recall 3s steps(1) infinite; }
+      #b { animation-delay: -.7s; }
+      @keyframes recall { 20%,45% { opacity: .16 } 65% { opacity: 1 } }
+    }
+  </style>
+  <rect width="40" height="40" rx="8" fill="#3344ef"/>
+  <g fill="white">
+    <path d="M14 14h12v12H14z"/>
+    <path id="a" d="M5 5h8v8H5zM27 27h8v8h-8z"/>
+    <path id="b" d="M27 5h8v8h-8zM5 27h8v8H5z"/>
+  </g>
+</svg>

@@ -9,19 +9,28 @@
       content="Draw a pattern, scramble a few pixels and watch a Hopfield network recall its memories, one neuron at a time."
     />
     <meta property="og:title" content="Hopfield · Associative memory" />
-    <meta property="og:description" content="Draw a pattern, scramble a few pixels and watch a Hopfield network recall its memories, one neuron at a time." />
+    <meta
+      property="og:description"
+      content="Draw a pattern, scramble a few pixels and watch a Hopfield network recall its memories, one neuron at a time."
+    />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://hopfield.pbio.xyz/" />
     <meta property="og:image" content="https://hopfield.pbio.xyz/preview.png" />
     <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Hopfield associative memory demo showing a blue heart on a 12 by 12 pixel grid." />
+    <meta
+      property="og:image:alt"
+      content="Hopfield associative memory demo showing a blue heart on a 12 by 12 pixel grid."
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://hopfield.pbio.xyz/preview.png" />
-    <meta name="twitter:image:alt" content="Hopfield associative memory demo showing a blue heart on a 12 by 12 pixel grid." />
+    <meta
+      name="twitter:image:alt"
+      content="Hopfield associative memory demo showing a blue heart on a 12 by 12 pixel grid."
+    />
     <link rel="canonical" href="https://hopfield.pbio.xyz/" />
-    <link rel="icon" href="/mark.svg" />
+    <link rel="icon" href="/favicon.svg" />
     <link rel="stylesheet" href="/style.css" />
     <script type="module" src="/app.js"></script>
   </head>
@@ -29,6 +38,7 @@
     <header>
       <a href="https://code.pbio.xyz/" class="home">← Paul Balaji / Code</a>
       <nav>
+        <button id="share" aria-label="Copy settings link" title="Copy settings link">Share</button>
         <a href="#guide">How it works</a
         ><a href="https://github.com/paulbalaji/hopfield_networks">GitHub ↗</a>
       </nav>
@@ -120,13 +130,24 @@
         </p>
         <p>
           Try storing your own picture. Similar memories can interfere with one another. Reset
-          restores the three originals. Everything stays in this tab.
+          restores the three originals. Share copies the grid and stored memory into a link. The
+          link starts a new recall from that grid.
         </p>
       </section>
     </main>
     <footer>
       A browser reconstruction of a first-year project.
       <a href="https://github.com/paulbalaji/hopfield_networks">Source ↗</a>
+      <div class="related" role="navigation" aria-label="Related experiments">
+        <a href="https://lab.pbio.xyz/">Lab ↗</a>
+        <a href="https://6f-shm.pbio.xyz/">Simple harmonic motion ↗</a>
+      </div>
     </footer>
+    <span id="shared" role="status"></span>
+    <dialog id="copy-dialog" aria-labelledby="copy-title">
+      <h2 id="copy-title">Copy settings link</h2>
+      <input type="text" readonly aria-label="Settings link" id="copy-url" />
+      <button id="dismiss">Done</button>
+    </dialog>
   </body>
 </html>

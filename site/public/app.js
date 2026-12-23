@@ -1,3 +1,4 @@
+import { copyLink } from "./share.js";
 import { patterns, corrupt, count, side, learn } from "./memory.mjs";
 const $ = (id) => document.getElementById(id);
 const grid = $("grid");
@@ -12,7 +13,8 @@ const cells = Array.from({ length: count }, (_, i) => {
     if (!e.detail) paint(i, -pixels[i]);
   });
   button.addEventListener("focus", () => {
-    for (const cell of cells) cell.tabIndex = cell === button ? 0 : -1;
+    grid.querySelector('[tabindex="0"]').tabIndex = -1;
+    button.tabIndex = 0;
   });
   grid.append(button);
   return button;
@@ -21,21 +23,36 @@ grid.addEventListener("keydown", (e) => {
   const move = { ArrowLeft: -1, ArrowRight: 1, ArrowDown: side, ArrowUp: -side }[e.key];
   if (move) {
     e.preventDefault();
-    cells[cells.indexOf(e.target) + move]?.focus();
+    const i = cells.indexOf(e.target);
+    if ((move === 1 && i % side === side - 1) || (move === -1 && i % side === 0)) return;
+    cells[i + move]?.focus();
   }
 });
-let drag;
+let drag, lastCell;
 grid.addEventListener("pointerdown", (e) => {
   const index = cells.indexOf(e.target);
   if (e.button !== 0 || index < 0 || !e.isPrimary) return;
   drag = -pixels[index];
+  lastCell = index;
   grid.setPointerCapture(e.pointerId);
   paint(index, drag);
 });
 grid.addEventListener("pointermove", (e) => {
   if (!drag || !e.isPrimary) return;
   const i = cells.indexOf(document.elementFromPoint(e.clientX, e.clientY));
-  if (i >= 0 && pixels[i] !== drag) paint(i, drag);
+  if (i < 0 || i === lastCell) return;
+  // Fill skipped cells when a pointer moves more than one pixel between events.
+  const col = lastCell % side,
+    row = Math.floor(lastCell / side);
+  const dx = (i % side) - col,
+    dy = Math.floor(i / side) - row;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy));
+  const next = pixels.slice();
+  for (let n = 1; n <= steps; n++) {
+    next[(row + Math.round((n * dy) / steps)) * side + col + Math.round((n * dx) / steps)] = drag;
+  }
+  lastCell = i;
+  edited(next);
 });
 grid.addEventListener("lostpointercapture", () => {
   drag = 0;
@@ -43,7 +60,10 @@ grid.addEventListener("lostpointercapture", () => {
 
 let bank, net, base, pixels, history, timer;
 function render() {
-  cells.forEach((cell, i) => cell.setAttribute("aria-pressed", String(pixels[i] === 1)));
+  cells.forEach((cell, i) => {
+    const pressed = String(pixels[i] === 1);
+    if (cell.ariaPressed !== pressed) cell.setAttribute("aria-pressed", pressed);
+  });
   const match = bank.map(({ bits }) => bits.filter((v, i) => v === pixels[i]).length);
   match.forEach((value, i) => {
     const label = Math.round((value / count) * 100) + "%";
@@ -89,6 +109,10 @@ function start(x, status = "Ready") {
 function paint(i, value) {
   const x = pixels.slice();
   x[i] = value;
+  edited(x);
+}
+function edited(x) {
+  mark(-1);
   base = x.slice();
   setLevel(0);
   start(x, "Edited");
@@ -98,9 +122,12 @@ function setLevel(n) {
   $("amount").textContent = n + "%";
   $("level").style.setProperty("--pct", (n / 60) * 100 + "%");
 }
+function mark(i) {
+  [...$("bank").children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+}
 function select(i, level = 0) {
   base = bank[i].bits.slice();
-  [...$("bank").children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
+  mark(i);
   setLevel(level);
   start(corrupt(base, level));
 }
@@ -138,7 +165,7 @@ function step() {
   }
   $("state").textContent = timer ? "Recalling…" : "Paused";
   history.push(net.energy(pixels));
-  cells[i].classList.add("flash");
+  if (!reduced.matches) cells[i].classList.add("flash");
   render();
 }
 grid.addEventListener("animationend", (e) => e.target.classList.remove("flash"));
@@ -163,6 +190,7 @@ $("save").onclick = () => {
   $("state").textContent = "Stored";
 };
 $("clear").onclick = () => {
+  mark(-1);
   base = Array(count).fill(-1);
   setLevel(0);
   start(base.slice(), "Draw a pattern");
@@ -177,5 +205,60 @@ $("level").oninput = (e) => {
   setLevel(level);
   start(corrupt(base, level));
 };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+// One hex digit per four cells. Links never contain executable markup.
+function pack(bits) {
+  return bits
+    .map((v) => (v === 1 ? "1" : "0"))
+    .join("")
+    .replace(/.{4}/g, (nibble) => parseInt(nibble, 2).toString(16));
+}
+function unpack(value) {
+  if (!value || value.length !== count / 4 || !/^[0-9a-f]+$/.test(value)) return null;
+  return Array.from(value).flatMap((n) =>
+    [8, 4, 2, 1].map((mask) => (parseInt(n, 16) & mask ? 1 : -1)),
+  );
+}
+function pause() {
+  if (!timer) return;
+  stop();
+  $("state").textContent = "Paused";
+}
+function load() {
+  if (location.hash === "#guide") return;
+  const state = new URLSearchParams(location.hash.length <= 256 ? location.hash.slice(1) : "");
+  const current = unpack(state.get("grid"));
+  if (!current) return reset();
+  bank = patterns.slice();
+  const custom = unpack(state.get("memory"));
+  if (
+    custom &&
+    custom.some((v) => v !== custom[0]) &&
+    !bank.some((p) => p.bits.every((v, i) => v === custom[i]))
+  )
+    bank.push({ name: "Custom", bits: custom });
+  train();
+  base = unpack(state.get("source")) ?? current.slice();
+  mark(bank.findIndex((p) => p.bits.every((v, i) => v === base[i])));
+  const level = state.get("noise");
+  setLevel(/^\d{1,2}$/.test(level) && Number(level) <= 60 ? Number(level) : 0);
+  start(current, "Loaded");
+}
+$("share").onclick = () => {
+  pause();
+  const state = new URLSearchParams({
+    grid: pack(pixels),
+    source: pack(base),
+    noise: $("level").value,
+  });
+  if (bank[3]) state.set("memory", pack(bank[3].bits));
+  copyLink(state);
+};
 $("reset").onclick = reset;
-reset();
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) pause();
+});
+window.addEventListener("hashchange", load);
+if (location.hash === "#guide") reset();
+else load();
