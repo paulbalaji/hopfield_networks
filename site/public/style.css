@@ -20,14 +20,16 @@
     16px Manrope,
     Arial,
     sans-serif;
-  background: #f2f3fa;
+  background-color: #f2f3fa;
+  background-image: radial-gradient(#ced2ea 0.8px, transparent 0.9px);
+  background-size: 18px 18px;
 }
 * {
   box-sizing: border-box;
 }
 body {
   margin: auto;
-  width: min(94%, 1080px);
+  width: min(94%, clamp(930px, 125svh, 1140px));
 }
 a {
   color: inherit;
@@ -58,6 +60,7 @@ header,
   justify-content: space-between;
 }
 header {
+  padding: clamp(10px, 3.8svh - 14px, 24px) 0;
   border-bottom: 1px solid var(--line);
 }
 h1,
@@ -66,10 +69,10 @@ p {
   margin: 0;
 }
 .title {
-  padding: 36px 0;
+  padding: clamp(10px, 6svh - 28px, 36px) 0;
 }
 h1 {
-  font-size: clamp(44px, 6vw, 76px);
+  font-size: clamp(44px, min(6vw, 7.4svh), 76px);
   letter-spacing: -0.07em;
   line-height: 1;
 }
@@ -93,10 +96,12 @@ p {
 }
 .board,
 .controls {
-  padding: clamp(20px, 3vw, 36px);
+  padding: clamp(16px, min(3vw, 5svh - 15px), 36px);
   min-width: 0;
 }
 .board {
+  display: grid;
+  align-content: center;
   border-right: 1px solid var(--line);
 }
 h2,
@@ -124,7 +129,8 @@ output,
   gap: 3px;
   aspect-ratio: 1;
   touch-action: none;
-  margin: 18px 0;
+  margin: clamp(8px, 2svh - 2px, 18px) auto;
+  width: min(100%, max(288px, 56svh));
   user-select: none;
 }
 button,
@@ -197,16 +203,18 @@ button:active:not(:disabled) {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 22px;
+  gap: clamp(8px, 2.6svh - 7px, 22px);
 }
 #bank {
   display: flex;
   gap: 10px;
 }
 #bank button {
-  width: calc((100% - 20px) / 3);
-  padding: 12px 2px 8px;
-  max-width: 140px;
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(6px, 1.3svh, 12px) 2px 8px;
   color: #393e61;
   font: 13px var(--mono);
 }
@@ -218,7 +226,7 @@ button:active:not(:disabled) {
 }
 #bank svg {
   display: block;
-  width: min(82%, 84px);
+  width: min(82%, 9svh, 84px);
   margin: 0 auto 6px;
   fill: currentColor;
 }
@@ -255,7 +263,7 @@ input::-moz-range-thumb {
   gap: 12px;
 }
 .run button {
-  height: 56px;
+  height: clamp(44px, 6.5svh, 56px);
   flex: 1;
 }
 button.primary {
@@ -274,11 +282,12 @@ output {
 }
 .graph {
   border-top: 1px solid var(--line);
-  padding-top: 18px;
+  padding-top: clamp(6px, 2svh - 4px, 18px);
 }
 #chart {
   width: 100%;
-  height: 88px;
+  display: block;
+  height: clamp(42px, 10svh - 6px, 88px);
   margin-top: 10px;
   background-size: 10% 25%;
   background-image:
@@ -298,7 +307,7 @@ output {
   fill: #3344ef15;
 }
 #guide {
-  margin: 72px auto;
+  margin: clamp(42px, 9svh, 98px) auto;
   max-width: 720px;
   scroll-margin: 32px;
 }
@@ -336,21 +345,10 @@ footer a {
   }
 }
 @media (max-width: 920px) {
-  .tools span {
-    display: none;
-  }
   .title p {
     max-width: 36ch;
-    font-size: 16px;
   }
-  .controls {
-    gap: 14px;
-  }
-  .board {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
+
   .board,
   .controls {
     padding: 18px;
@@ -359,12 +357,71 @@ footer a {
     gap: 2px;
   }
 }
-@media (max-width: 735px) {
+
+#bank button::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: currentColor;
+  width: var(--similarity);
+  opacity: 0.65;
+}
+#bank button[aria-pressed="true"]::after {
+  opacity: 1;
+}
+#bank small {
+  font: inherit;
+  font-size: 12px;
+  display: block;
+}
+#bank button:focus-visible {
+  outline: 3px solid #ed6339;
+  outline-offset: 2px;
+}
+#guide {
+  background: #f2f3fa;
+  box-shadow: 0 0 18px 12px #f2f3fa;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #bank button::after {
+    transition: width 0.065s linear;
+  }
+}
+@media (max-width: 960px), (max-height: 720px) {
+  .tools span {
+    display: none;
+  }
+  .title p {
+    font-size: 16px;
+  }
+  .line h2,
+  label {
+    font-size: 17px;
+  }
+  .line {
+    min-height: 30px;
+  }
+  .graph {
+    padding-top: 8px;
+  }
+  #chart {
+    margin-top: 6px;
+  }
+  .mix {
+    margin-top: 2px;
+  }
+  #bank {
+    gap: 6px;
+  }
+}
+@media (max-width: 735px) and (min-height: 521px), (max-width: 639px) {
   body {
-    width: min(92%, 520px);
+    width: min(94%, 520px);
   }
   .instrument {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .board {
     border-right: 0;
@@ -372,7 +429,7 @@ footer a {
   }
   header {
     font-size: 11px;
-    padding: 16px 0;
+    padding: 12px 0;
   }
   nav {
     gap: 12px;
@@ -386,29 +443,21 @@ footer a {
   }
   .title {
     display: block;
-    padding: 22px 0;
+    padding: 10px 0;
   }
   .title p {
-    margin-top: 14px;
-    max-width: 42ch;
+    margin-top: 7px;
+    max-width: 44ch;
+    font-size: 15px;
+    line-height: 1.4;
   }
   h1 {
     gap: 12px;
-  }
-  .tools span {
-    display: none;
+    font-size: 38px;
   }
   #grid {
-    margin: 10px auto;
-    width: 100%;
-  }
-  .line h2,
-  label {
-    font-size: 17px;
-  }
-  .board,
-  .controls {
-    padding: 14px;
+    margin: 5px auto;
+    width: min(100%, max(266px, 33svh));
   }
   .stats,
   #state {
@@ -417,8 +466,16 @@ footer a {
   .tools {
     justify-content: space-between;
   }
-  .mix button {
-    font-size: 14px;
+  .title p span {
+    display: none;
+  }
+  .controls .line,
+  .board .line {
+    min-height: 24px;
+  }
+  .controls .line h2,
+  .board .line h2 {
+    font-size: 16px;
   }
   #guide {
     margin: 42px 0;
@@ -426,12 +483,199 @@ footer a {
   #guide p {
     font-size: 16px;
   }
-}
-@media (max-width: 735px) {
   .run {
     order: -1;
   }
   .run button {
-    height: 48px;
+    height: 44px;
+  }
+}
+@media (max-width: 735px), (max-height: 610px) {
+  .board,
+  .controls {
+    padding: 8px 12px;
+  }
+  .controls {
+    gap: 6px;
+    justify-content: center;
+  }
+  .noise {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .noise .line {
+    flex-direction: column;
+    gap: 0;
+  }
+  .mix {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+  }
+  .mix button {
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+  #bank svg {
+    width: 32px;
+    margin-bottom: 3px;
+  }
+  #bank button {
+    padding: 6px 2px 8px;
+    font-size: 12px;
+  }
+  #bank small {
+    display: inline;
+    font-size: 11px;
+    margin-left: 4px;
+  }
+  .graph {
+    padding-top: 4px;
+  }
+  #chart {
+    height: 44px;
+    margin-top: 0;
+  }
+  #reset {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 610px) and (min-width: 736px) {
+  .title {
+    padding: 9px 0;
+  }
+  h1 {
+    font-size: 36px;
+  }
+  .title p {
+    max-width: 48ch;
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  #grid {
+    width: min(100%, max(274px, 100svh - 245px));
+    gap: 2px;
+    margin-block: 6px;
+  }
+  .tools {
+    justify-content: space-between;
+  }
+  .controls {
+    gap: 6px;
+    justify-content: space-between;
+  }
+}
+@media (max-height: 520px) and (min-width: 640px) {
+  header {
+    padding: 8px 0;
+  }
+  .title {
+    padding: 6px 0;
+  }
+  .title p {
+    max-width: 52ch;
+    font-size: 14px;
+  }
+  h1 {
+    font-size: 30px;
+    gap: 10px;
+  }
+  .board,
+  .controls {
+    padding: 8px 10px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 66px;
+    gap: 8px;
+    position: relative;
+  }
+  .board > .line:first-child {
+    grid-column: 1/-1;
+  }
+  .tools span {
+    display: none;
+  }
+  .tools {
+    flex-direction: column;
+    justify-content: center;
+  }
+  .tools button {
+    padding: 8px 2px;
+    white-space: normal;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  #grid {
+    margin: 0;
+    width: min(100%, max(230px, 100svh - 150px));
+  }
+  #chart {
+    height: 36px;
+  }
+  .controls {
+    gap: 4px;
+  }
+  .graph .line,
+  .board > .line:first-child {
+    min-height: 22px;
+  }
+  .run button {
+    height: 40px;
+    padding: 6px 10px;
+  }
+  #bank button {
+    padding-block: 4px 7px;
+  }
+  #bank svg {
+    width: 24px;
+  }
+}
+@media (max-width: 410px), (min-width: 640px) and (max-width: 840px) and (max-height: 610px) {
+  #bank:has(:nth-child(4)) small {
+    display: block;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 735px) and (max-height: 750px) {
+  .title p {
+    display: none;
+  }
+}
+@media (min-width: 640px) and (max-height: 410px) {
+  .title p span {
+    display: none;
+  }
+  header {
+    padding: 5px 0;
+  }
+  .title {
+    padding: 4px 0;
+  }
+  .title h1 {
+    font-size: 26px;
+  }
+}
+@media (max-width: 735px), (max-height: 410px) {
+  .controls .graph {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 10px;
+    align-items: center;
+  }
+  .graph .stats {
+    grid-column: 1/-1;
+  }
+  .graph #chart {
+    grid-area: 1/2;
+    height: 34px;
+  }
+  .controls .graph h2 {
+    font-size: 14px;
+  }
+  #energy {
+    font-size: 13px;
   }
 }

@@ -45,6 +45,13 @@ let bank, net, base, pixels, history, timer;
 function render() {
   cells.forEach((cell, i) => cell.setAttribute("aria-pressed", String(pixels[i] === 1)));
   const match = bank.map(({ bits }) => bits.filter((v, i) => v === pixels[i]).length);
+  match.forEach((value, i) => {
+    const label = Math.round((value / count) * 100) + "%";
+    const card = $("bank").children[i];
+    card.setAttribute("aria-description", label + " match");
+    card.style.setProperty("--similarity", label);
+    card.querySelector("small").textContent = label;
+  });
   const best = Math.max(...match);
   $("match").textContent =
     bank[match.indexOf(best)].name + " · " + Math.round((best / count) * 100) + "% match";
@@ -107,6 +114,8 @@ function train() {
       .join("");
     b.innerHTML =
       '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="' + path + '"/></svg>' + name;
+    b.setAttribute("aria-label", name);
+    b.append(document.createElement("small"));
     b.onclick = () => select(i);
     $("bank").append(b);
   });
